@@ -113,6 +113,51 @@ test.describe('首页首屏推荐菜 - E2E 验收测试', () => {
     await expect(page).toHaveURL(/#\/welcome$/)
   })
 
+  // REQ-004.4：Spec 要求 320px–1920px 全区间无横向滚动，补充首屏五视口之外的宽度抽样。
+  const widthSweep = [
+    { width: 320, height: 568 },
+    { width: 768, height: 1024 },
+    { width: 1920, height: 1080 },
+  ]
+
+  for (const viewport of widthSweep) {
+    test(`REQ-004.4: ${viewport.width}px 宽度下无页面横向滚动且推荐模块不越界`, async ({ page }) => {
+      await page.setViewportSize(viewport)
+      await openHome(page)
+
+      await expectNoHorizontalOverflow(page)
+      const box = await recommendRegion(page).boundingBox()
+      expect(box).not.toBeNull()
+      expect(box!.x).toBeGreaterThanOrEqual(-1)
+      expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width + 1)
+    })
+  }
+
+  test('REQ-004.3: 首页二维码提示与快速进入 A08 入口保持可用', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openHome(page)
+
+    await expect(page.getByText('已识别桌台二维码')).toBeVisible()
+    await expect(page.getByText('请选择桌台，模拟扫码绑定')).toBeVisible()
+
+    await page.getByRole('button', { name: /快速进入 A08 桌/ }).click()
+    await expect(page).toHaveURL(/#\/welcome$/)
+  })
+
+  test('EDGE-001 (Spec 5.4): 图片加载失败时菜名/价格仍可读且卡片可点击', async ({ page }) => {
+    // 阻断全部图片请求，模拟图片加载失败：容器保留、alt 生效、名称/价格/点击能力不受影响。
+    await page.route('**/*.{jpg,jpeg,png}', (route) => route.abort())
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openHome(page)
+
+    const region = recommendRegion(page)
+    await expect(region.getByText('琥珀嫩牛肉')).toBeVisible()
+    await expect(region.getByText('¥42.00')).toBeVisible()
+
+    await region.getByRole('button', { name: /琥珀嫩牛肉/ }).click()
+    await expect(page).toHaveURL(/#\/menu$/)
+  })
+
   test('REQ-003.1: 未绑定桌台点击推荐菜进入点餐页且不写购物车', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await openHome(page)
