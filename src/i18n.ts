@@ -63,6 +63,11 @@ const resources = {
           window: '窗边',
         },
       },
+      home_recommend: {
+        title: '今日推荐',
+        hint: '点击菜品进入点餐',
+        enter: '进入点餐',
+      },
       welcome: {
         badge: '欢迎光临',
         title: '欢迎光临沸点！',
@@ -300,6 +305,11 @@ const resources = {
           room: 'Private Room',
           window: 'Window Seat',
         },
+      },
+      home_recommend: {
+        title: "Today's Picks",
+        hint: 'Tap a dish to order',
+        enter: 'Start ordering',
       },
       welcome: {
         badge: 'Welcome',

@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { Check, ChevronRight, MapPin, QrCode, Sparkles, Users } from 'lucide-react'
 import hotpot from '@/assets/hotpot.jpg'
 import { Button } from '@/components/ui/button'
+import { recommendedProducts } from '@/data/menu'
+import { money } from '@/lib/utils'
 
 const tableOptions = [
   { code: 'A08', areaKey: 'bind.area.hall', seats: 4 },
@@ -10,25 +12,61 @@ const tableOptions = [
   { code: 'D03', areaKey: 'bind.area.window', seats: 6 },
 ]
 
-interface HomeViewProps { onBind: (table: string) => void }
+interface HomeViewProps {
+  onBind: (table: string) => void
+  /** 点击推荐菜：绑定默认体验桌台（未绑定时）并进入点餐页。 */
+  onSelectDish: () => void
+}
 
-export function HomeView({ onBind }: HomeViewProps) {
+export function HomeView({ onBind, onSelectDish }: HomeViewProps) {
   const { t } = useTranslation()
   return (
     <main className="relative min-h-screen overflow-hidden bg-rice-100 paper-noise">
       <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-chili-100 blur-3xl" />
       <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-amber-100 blur-3xl" />
-      <div className="relative mx-auto grid min-h-screen max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-2 lg:px-10">
-        <section className="animate-rise">
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-chili-500/20 bg-white/80 px-3 py-2 text-xs font-bold text-chili-600 shadow-sm">
-            <Sparkles size={14} /> {t('common.concept_badge')}
+      <div className="relative mx-auto grid min-h-screen max-w-6xl grid-cols-1 items-start gap-8 px-5 py-6 lg:grid-cols-2 lg:items-center lg:gap-10 lg:px-10 lg:py-8">
+        <section className="flex min-w-0 animate-rise flex-col">
+          <div>
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-chili-500/20 bg-white/80 px-3 py-2 text-xs font-bold text-chili-600 shadow-sm">
+              <Sparkles size={14} /> {t('common.concept_badge')}
+            </div>
+            <p className="mb-2 text-sm font-bold tracking-widest text-chili-500">{t('common.concept_en')}</p>
+            <h1 className="max-w-xl text-3xl font-extrabold leading-tight text-charcoal-900 sm:text-4xl lg:text-5xl xl:text-6xl">
+              {t('bind.title_l1')}<br /><span className="text-chili-500">{t('bind.title_l2')}</span>
+            </h1>
+            <p className="mt-3 max-w-lg text-base leading-7 text-charcoal-500">{t('bind.desc')}</p>
           </div>
-          <p className="mb-3 text-sm font-bold tracking-widest text-chili-500">{t('common.concept_en')}</p>
-          <h1 className="max-w-xl text-4xl font-extrabold leading-tight text-charcoal-900 sm:text-5xl lg:text-6xl">
-            {t('bind.title_l1')}<br /><span className="text-chili-500">{t('bind.title_l2')}</span>
-          </h1>
-          <p className="mt-5 max-w-lg text-base leading-7 text-charcoal-500">{t('bind.desc')}</p>
-          <div className="mt-7 flex flex-wrap gap-3 text-sm text-charcoal-700">
+
+          <section aria-labelledby="home-recommend-title" className="order-2 mt-5 flex flex-col lg:order-3">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="home-recommend-title" className="text-sm font-extrabold text-charcoal-900">{t('home_recommend.title')}</h2>
+              <span className="text-xs text-charcoal-500">{t('home_recommend.hint')}</span>
+            </div>
+            <div className="scrollbar-none -mx-5 mt-3 flex snap-x gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-3 lg:gap-3 lg:overflow-visible">
+              {recommendedProducts.map((product) => (
+                <button
+                  key={product.id}
+                  type="button"
+                  onClick={onSelectDish}
+                  aria-label={`${t(product.name)} ${money(product.price)} ${t('menu.from')} ${t('home_recommend.enter')}`}
+                  className="group flex w-[44vw] min-w-[150px] max-w-[180px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-charcoal-900/5 bg-white text-left shadow-card transition hover:-translate-y-1 hover:border-chili-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-chili-500 lg:w-auto lg:min-w-0 lg:max-w-none"
+                >
+                  <div className="relative h-24 overflow-hidden bg-rice-200">
+                    <img src={product.image} alt={t(product.name)} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                    {product.badge && (
+                      <span className="absolute left-2 top-2 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-extrabold text-charcoal-900">{t(product.badge)}</span>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col gap-1 p-2.5">
+                    <span className="block text-sm font-bold leading-snug text-charcoal-900">{t(product.name)}</span>
+                    <p className="mt-auto text-base font-extrabold text-chili-500">{money(product.price)} <small className="text-xs font-medium text-charcoal-500">{t('menu.from')}</small></p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <div className="order-3 mt-5 flex flex-wrap gap-3 text-sm text-charcoal-700 lg:order-2 lg:mt-4">
             {[t('bind.feature1'), t('bind.feature2'), t('bind.feature3')].map((item) => (
               <span key={item} className="flex items-center gap-2 rounded-full bg-white px-3 py-2 shadow-sm"><Check size={15} className="text-chili-500" />{item}</span>
             ))}
