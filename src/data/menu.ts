@@ -67,3 +67,42 @@ export const products: Product[] = [
 ]
 
 export const getProduct = (id: string) => products.find((product) => product.id === id)
+
+// 首页「今日推荐」选品：营销标识优先级（人气 No.1 > 招牌 > 主厨推荐 > 新品）。
+export const RECOMMEND_BADGE_PRIORITY: readonly string[] = [
+  'menu.badge.popular',
+  'menu.badge.signature',
+  'menu.badge.chef',
+  'menu.badge.new',
+]
+
+/**
+ * 按营销标识优先级取推荐菜；不足时按 orderedCount 降序、再按菜单原始顺序补齐。
+ * 纯函数：不修改 products 与 Product 对象，不足时返回实际数量，不填充占位。
+ */
+export function getRecommendedProducts(limit = 3): Product[] {
+  if (limit <= 0) return []
+
+  const ranked = products.map((product, index) => ({ product, index }))
+  const prioritized = ranked
+    .filter(({ product }) => !!product.badge && RECOMMEND_BADGE_PRIORITY.includes(product.badge))
+    .sort((a, b) => {
+      const priorityA = RECOMMEND_BADGE_PRIORITY.indexOf(a.product.badge as string)
+      const priorityB = RECOMMEND_BADGE_PRIORITY.indexOf(b.product.badge as string)
+      return priorityA - priorityB || a.index - b.index
+    })
+    .slice(0, limit)
+
+  if (prioritized.length >= limit) return prioritized.map(({ product }) => product)
+
+  const picked = new Set(prioritized.map(({ product }) => product.id))
+  const fillers = ranked
+    .filter(({ product }) => !picked.has(product.id))
+    .sort((a, b) => (b.product.orderedCount ?? 0) - (a.product.orderedCount ?? 0) || a.index - b.index)
+    .slice(0, limit - prioritized.length)
+
+  return [...prioritized, ...fillers].map(({ product }) => product)
+}
+
+// 模块级派生结果：当前静态数据下为 p1 人气 No.1、p2 招牌、p3 主厨推荐。
+export const recommendedProducts = getRecommendedProducts()

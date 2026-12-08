@@ -85,9 +85,14 @@ export default function App() {
     toggleElderly()
     dispatch({ type: 'SET_MESSAGE', message: elderly ? '已切换为常规模式' : '已切换为老人模式' })
   }
+  // 推荐菜点击：未绑定桌台时先绑定默认体验桌台 A08，再进入点餐页；已绑定桌台不覆盖。
+  const handleSelectDish = () => {
+    if (state.table == null) dispatch({ type: 'BIND_TABLE', table: 'A08' })
+    dispatch({ type: 'SET_VIEW', view: 'menu' })
+  }
 
   if (state.view === 'home' || !state.table) {
-    return <HomeView onBind={(table) => dispatch({ type: 'BIND_TABLE', table })} />
+    return <HomeView onBind={(table) => dispatch({ type: 'BIND_TABLE', table })} onSelectDish={handleSelectDish} />
   }
 
   if (state.view === 'welcome') {
